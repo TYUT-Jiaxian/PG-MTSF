@@ -92,5 +92,6 @@ python -m unittest discover -s tests -v
 3. Run `git status --ignored` and verify that no data, local YAML, checkpoint,
    plot, or log is staged.
 4. Publish only this focused directory, not the original experimental tree.
-5. When institutional clearance permits, create a public release and archive it
-   with a DOI; update the repository link in the software availability statement.
+5. Public source code is maintained at
+   `https://github.com/TYUT-Jiaxian/PG-MTSF`. Archive a reviewed release with a
+   DOI when the manuscript version is finalized.
