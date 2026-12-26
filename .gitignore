@@ -1,0 +1,40 @@
+# Private observations: never commit raw or processed station data.
+*.csv
+*.xlsx
+*.xls
+*.parquet
+*.feather
+*.npy
+*.npz
+*.h5
+*.hdf5
+*.pkl
+*.pickle
+
+data/*
+!data/README.md
+
+# Local configurations may contain private paths or station details.
+configs/local*.yaml
+configs/private*.yaml
+.env
+
+# Trained artifacts and run outputs.
+outputs/*
+!outputs/.gitkeep
+checkpoints/
+*.pt
+*.pth
+*.ckpt
+
+# Python and tooling.
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+dist/
+build/
+*.egg-info/

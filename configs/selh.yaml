@@ -1,0 +1,46 @@
+station: SELH
+model:
+  input_dim: 5
+  sequence_length: 96
+  prediction_length: 8
+  target_index: -1
+  patch_lengths: [8, 16, 24, 48]
+  d_model: 128
+  temporal_layers: 1
+  variable_layers: 1
+  attention_heads: 4
+  dropout: 0.4
+  flow_blocks: 8
+  flow_hidden_dim: 128
+physics:
+  gate_width_m: 13.0
+  gate_count: 2
+  j: 0.3199
+  log10_i: 0.0561
+  gate_scale_to_m: 0.001
+  maximum_gate_opening: null  # REQUIRED: design maximum, in the CSV opening unit
+  gravity: 9.8
+  bound_weight: 0.1
+  monotonic_weight: 0.1
+loss:
+  distribution_weight: 0.05
+  physics_weight: 0.5
+training:
+  batch_size: 32
+  epochs: 20
+  forecast_learning_rate: 0.0001
+  transformation_learning_rate: 0.00005
+  weight_decay: 0.00001
+  patience: 3
+  seed: 2026
+data:
+  csv_path: null
+  timestamp_column: date
+  feature_columns: [zq, zh, q, e1, e2]
+  target_column: e2
+  upstream_level_column: zq
+  downstream_level_column: zh
+  discharge_column: q
+  gate_opening_columns: [e1, e2]
+  train_fraction: 0.7
+  validation_fraction: 0.2

@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pg-mtsf"
+version = "0.1.0"
+description = "Physics-guided multi-time-scale forecasting for regulating gate prediction"
+readme = "README.md"
+requires-python = ">=3.9"
+license = {file = "LICENSE"}
+authors = [{name = "Jiaxian Wang et al."}]
+dependencies = [
+  "numpy>=1.23,<3",
+  "pandas>=1.5,<3",
+  "PyYAML>=6.0",
+  "torch>=2.2",
+]
+
+[tool.setuptools.packages.find]
+include = ["pgmtsf*"]
