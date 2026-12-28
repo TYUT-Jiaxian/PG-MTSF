@@ -1,7 +1,7 @@
 # Software and data availability
 
 - **Name of software:** PG-MTSF
-- **Developers:** Ruochen Cao and the PG-MTSF co-authors
+- **Developers:** Jiaxian Wang and Ruochen Cao
 - **Contact:** Xinyong Xu (xuxinyong@ncwu.edu.cn)
 - **Date first available:** 2026 (submitted version)
 - **Software required:** Python 3.9 or later and the packages in `requirements.txt`; a CUDA-capable PyTorch installation is optional.

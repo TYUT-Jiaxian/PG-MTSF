@@ -9,7 +9,10 @@ description = "Physics-guided multi-time-scale forecasting for regulating gate p
 readme = "README.md"
 requires-python = ">=3.9"
 license = {file = "LICENSE"}
-authors = [{name = "Jiaxian Wang et al."}]
+authors = [
+  {name = "Jiaxian Wang"},
+  {name = "Ruochen Cao"},
+]
 dependencies = [
   "numpy>=1.23,<3",
   "pandas>=1.5,<3",

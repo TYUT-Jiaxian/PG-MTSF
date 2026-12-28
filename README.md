@@ -5,6 +5,11 @@ multi-time-scale forecasting paradigm for nonstationarity-aware regulating gate
 prediction**. It has been reconstructed against the original manuscript and
 deliberately contains no private observations.
 
+## Developers
+
+- Jiaxian Wang
+- Ruochen Cao
+
 ## What is included
 
 - Reversible IN-Flow with parameterized instance normalization and 8 affine
@@ -90,14 +95,3 @@ stored in the checkpoint or metrics JSON.
 ```powershell
 python -m unittest discover -s tests -v
 ```
-
-## Privacy checklist before public release
-
-1. Keep all observations outside this directory.
-2. Run the tests and `python scripts/privacy_check.py`.
-3. Run `git status --ignored` and verify that no data, local YAML, checkpoint,
-   plot, or log is staged.
-4. Publish only this focused directory, not the original experimental tree.
-5. Public source code is maintained at
-   `https://github.com/TYUT-Jiaxian/PG-MTSF`. Archive a reviewed release with a
-   DOI when the manuscript version is finalized.
