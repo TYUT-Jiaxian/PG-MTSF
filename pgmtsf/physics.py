@@ -24,10 +24,14 @@ class HydraulicCoefficients:
 class HydraulicPrior(nn.Module):
     """Frozen Buckingham-Pi sluice-gate relation.
 
-    The calibrated relation is K_b/e = i (delta_h/e)^j. It is the orientation
-    consistent with the reported j values (about 0.2--0.32), the original
-    calibration scripts, and positive discharge derivatives with respect to both
-    opening and head difference.
+    The manuscript defines the calibrated relation as
+
+        delta_h / e = i (K_b / e)^j,
+
+    where K_b = q^(2/3) b^(-2/3) g^(-1/3). Solving the relation for K_b gives the
+    differentiable representative-gate discharge used by the hydraulic prior.
+    The station coefficients are those reported in Appendix B and can be
+    independently checked with the training-only calibration script.
     """
 
     def __init__(self, coefficients: HydraulicCoefficients, eps: float = 1.0e-8) -> None:
@@ -39,7 +43,9 @@ class HydraulicPrior(nn.Module):
         e = opening_m.clamp_min(self.eps)
         head = delta_head_m.clamp_min(self.eps)
         c = self.coefficients
-        hydraulic_length = e * c.i * torch.pow(head / e, c.j)
+        dimensionless_head = head / e
+        dimensionless_k = torch.pow(dimensionless_head / c.i, 1.0 / c.j)
+        hydraulic_length = e * dimensionless_k
         return c.gate_width_m * torch.sqrt(c.gravity * hydraulic_length.pow(3))
 
     def total_discharge(self, opening_m: Tensor, delta_head_m: Tensor) -> Tensor:
@@ -56,7 +62,7 @@ def calibrate_hydraulic_relation(
     gate_count: int,
     gravity: float = 9.81,
 ) -> Dict[str, float]:
-    """Fit log10(K_b/e) = j log10(delta_h/e) + log10(i)."""
+    """Fit the manuscript relation log10(delta_h/e) = j log10(K_b/e) + log10(i)."""
     q = np.asarray(total_discharge, dtype=float) / float(gate_count)
     e = np.asarray(opening_m, dtype=float)
     head = np.asarray(delta_head_m, dtype=float)
@@ -65,14 +71,17 @@ def calibrate_hydraulic_relation(
         raise ValueError("At least three positive, finite training records are required")
     q, e, head = q[valid], e[valid], head[valid]
     k_b = np.power(q, 2.0 / 3.0) * np.power(gate_width_m, -2.0 / 3.0) * np.power(gravity, -1.0 / 3.0)
-    x = np.log10(head / e)
-    y = np.log10(k_b / e)
+    x = np.log10(k_b / e)
+    y = np.log10(head / e)
     j, log10_i = np.polyfit(x, y, 1)
     predicted = j * x + log10_i
     residual = np.square(y - predicted).sum()
     total = np.square(y - y.mean()).sum()
     r_squared = 1.0 - residual / total if total > 0 else 1.0
     return {
+        "relation": "delta_h/e = i (K_b/e)^j",
+        "regression_x": "log10(K_b/e)",
+        "regression_y": "log10(delta_h/e)",
         "j": float(j),
         "log10_i": float(log10_i),
         "i": float(10.0 ** log10_i),

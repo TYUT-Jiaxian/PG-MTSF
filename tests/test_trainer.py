@@ -63,7 +63,6 @@ class AlternatingTrainerTest(unittest.TestCase):
             "history": history,
             "target": 500.0 + 10.0 * torch.randn(2, 4),
             "delta_head": 1.0 + torch.rand(2, 4),
-            "gate_openings": 500.0 + 10.0 * torch.randn(2, 4, 2),
         }
         metrics = trainer.train_step(batch)
         self.assertIn("joint_total", metrics)

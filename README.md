@@ -2,8 +2,8 @@
 
 This is the focused implementation of **PG-MTSF: A physics-guided
 multi-time-scale forecasting paradigm for nonstationarity-aware regulating gate
-prediction**. It was extracted from the experimental repository, corrected
-against the manuscript, and deliberately contains no private observations.
+prediction**. It has been reconstructed against the original manuscript and
+deliberately contains no private observations.
 
 ## What is included
 
@@ -19,9 +19,12 @@ against the manuscript, and deliberately contains no private observations.
 - Station configurations for SELH, BH, and DZH.
 - A strict private-data boundary and tests based only on synthetic tensors.
 
-The implementation follows the calibrated relation
-`K_b/e = i (delta_h/e)^j` and the corresponding discharge equation reported in
-the revised manuscript.
+The implementation follows the original manuscript relation
+`delta_h/e = i (K_b/e)^j`. Hydraulic calibration uses the selected prediction
+target as the representative gate opening; it does not average future openings
+from other gates. The multivariate inverse transformation is completed with
+auxiliary latent channels so that the target prediction can be reconstructed
+without using future observations.
 
 ## Installation
 
@@ -41,7 +44,9 @@ maximum opening. Do not add a private CSV path to the committed station file.
 Copy-Item configs\bh.yaml configs\local-bh.yaml
 ```
 
-Edit this one field in the local file:
+The committed station configurations include the calibration coefficients
+reported in Appendix B of the manuscript. Only the confidential data path and
+the engineering design maximum remain local. Edit this field in the local file:
 
 ```yaml
 physics:
@@ -63,9 +68,10 @@ python scripts\calibrate_physics.py `
   --output outputs\bh-calibration.json
 ```
 
-Compare the resulting `j`, `log10_i`, and `r_squared` with the manuscript table
-before training. The public YAML values reproduce the coefficients transcribed
-from the manuscript.
+The script fits `log10(delta_h/e)` as the response and `log10(K_b/e)` as the
+predictor, exactly following Section 3.2.2. It uses the representative target
+gate and the chronological training 70% only. The output can be compared with
+the Appendix B values without writing or uploading any source observations.
 
 ## Train
 

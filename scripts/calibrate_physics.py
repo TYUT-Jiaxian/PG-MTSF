@@ -36,8 +36,9 @@ def main() -> None:
     frame = read_private_csv(config.data)
     train_stop = int(len(frame) * config.data.train_fraction)
     train = frame.iloc[:train_stop]
+    # Section 3.2 uses the selected prediction target as the representative gate.
     opening_m = (
-        train[config.data.gate_opening_columns].mean(axis=1).to_numpy(dtype=float)
+        train[config.data.target_column].to_numpy(dtype=float)
         * config.physics.gate_scale_to_m
     )
     delta_head = (

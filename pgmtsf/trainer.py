@@ -40,8 +40,8 @@ class AlternatingTrainer:
             HydraulicCoefficients(
                 gate_width_m=physics.gate_width_m,
                 gate_count=physics.gate_count,
-                j=physics.j,
-                log10_i=physics.log10_i,
+                j=float(physics.j),
+                log10_i=float(physics.log10_i),
                 gravity=physics.gravity,
             )
         ).to(device)
@@ -70,17 +70,14 @@ class AlternatingTrainer:
         output = self.model(batch["history"])
         p = self.config.physics
         l = self.config.loss
-        gate_columns = self.config.data.gate_opening_columns
-        target_gate_index = gate_columns.index(self.config.data.target_column)
-        equivalent_opening = batch["gate_openings"].clone()
-        equivalent_opening[:, :, target_gate_index] = output.prediction
-        equivalent_opening = equivalent_opening.mean(dim=-1)
         return joint_loss(
             prediction=output.prediction,
             target=batch["target"],
             latent=output.latent_history,
             delta_head_m=batch["delta_head"],
-            hydraulic_opening=equivalent_opening,
+            # Section 3.2 calibrates and predicts one representative gate.
+            # Future openings of the other gates are never used here.
+            hydraulic_opening=output.prediction,
             prior=self.prior,
             maximum_gate_opening=float(p.maximum_gate_opening),
             gate_scale_to_m=p.gate_scale_to_m,

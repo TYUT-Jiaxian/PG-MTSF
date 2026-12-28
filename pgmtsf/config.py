@@ -99,7 +99,7 @@ class ExperimentConfig:
                 "in the same unit as the target column"
             )
         if not (0.0 < self.physics.j < 1.0):
-            raise ValueError("physics.j must be between 0 and 1 for the calibrated monotone prior")
+            raise ValueError("physics.j must be between 0 and 1, as reported in Appendix B")
         if require_data_path and not self.data.csv_path:
             raise ValueError("A private CSV path must be supplied at runtime")
         if self.data.train_fraction + self.data.validation_fraction >= 1.0:

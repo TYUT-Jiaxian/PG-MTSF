@@ -28,9 +28,6 @@ class PrivateTimeSeriesDataset(Dataset):
         self.prediction_length = model_config.prediction_length
         self.values = frame[data_config.feature_columns].to_numpy(dtype=np.float32, copy=True)
         self.target_index = data_config.feature_columns.index(data_config.target_column)
-        self.gate_openings = frame[data_config.gate_opening_columns].to_numpy(
-            dtype=np.float32, copy=True
-        )
         upstream = frame[data_config.upstream_level_column].to_numpy(dtype=np.float32, copy=True)
         downstream = frame[data_config.downstream_level_column].to_numpy(dtype=np.float32, copy=True)
         self.delta_head = upstream - downstream
@@ -54,7 +51,6 @@ class PrivateTimeSeriesDataset(Dataset):
             "history": torch.from_numpy(self.values[start:middle]),
             "target": torch.from_numpy(self.values[middle:stop, self.target_index]),
             "delta_head": torch.from_numpy(self.delta_head[middle:stop]),
-            "gate_openings": torch.from_numpy(self.gate_openings[middle:stop]),
         }
 
 
