@@ -10,6 +10,7 @@ FORBIDDEN_SUFFIXES = {
     ".h5", ".hdf5", ".pkl", ".pickle", ".pt", ".pth", ".ckpt",
 }
 IGNORED_DIRECTORIES = {".git", ".venv", "__pycache__", ".pytest_cache"}
+ALLOWED_PUBLIC_TEST_DATA = {Path("PG-MTSF_synthetic_test.csv")}
 
 
 def main() -> int:
@@ -17,8 +18,9 @@ def main() -> int:
     for path in PROJECT_ROOT.rglob("*"):
         if not path.is_file() or any(part in IGNORED_DIRECTORIES for part in path.parts):
             continue
-        if path.suffix.lower() in FORBIDDEN_SUFFIXES:
-            violations.append(path.relative_to(PROJECT_ROOT))
+        relative = path.relative_to(PROJECT_ROOT)
+        if path.suffix.lower() in FORBIDDEN_SUFFIXES and relative not in ALLOWED_PUBLIC_TEST_DATA:
+            violations.append(relative)
     if violations:
         print("Potential private/generated artifacts found:")
         for path in violations:

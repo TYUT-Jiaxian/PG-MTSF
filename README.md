@@ -2,8 +2,7 @@
 
 This is the focused implementation of **PG-MTSF: A physics-guided
 multi-time-scale forecasting paradigm for nonstationarity-aware regulating gate
-prediction**. It has been reconstructed against the original manuscript and
-deliberately contains no private observations.
+prediction**.
 
 ## Developers
 
@@ -24,12 +23,17 @@ deliberately contains no private observations.
 - Station configurations for SELH, BH, and DZH.
 - A strict private-data boundary and tests based only on synthetic tensors.
 
-The implementation follows the original manuscript relation
-`delta_h/e = i (K_b/e)^j`. Hydraulic calibration uses the selected prediction
-target as the representative gate opening; it does not average future openings
-from other gates. The multivariate inverse transformation is completed with
-auxiliary latent channels so that the target prediction can be reconstructed
-without using future observations.
+## Public test data
+
+[`PG-MTSF_synthetic_test.csv`](PG-MTSF_synthetic_test.csv) is a deterministic,
+privacy-preserving dataset for checking the data loader, calibration script, and
+end-to-end training workflow. It follows the same column schema and units as
+the station input files, but it contains no observations from the study sites
+and cannot reproduce the reported empirical results.
+
+The file contains 1,200 records at 30-minute intervals, covering 25 days.
+The generator uses 48 steps per day and 336 steps per week. With this interval,
+96 input steps cover 48 hours and 8 forecast steps cover 4 hours.
 
 ## Installation
 
@@ -40,50 +44,12 @@ cd "<path-to-PG-MTSF>"
 python -m pip install -e .
 ```
 
-## Required configuration
-
-Copy the station configuration to an ignored local file and fill the design
-maximum opening. Do not add a private CSV path to the committed station file.
-
-```powershell
-Copy-Item configs\bh.yaml configs\local-bh.yaml
-```
-
-The committed station configurations include the calibration coefficients
-reported in Appendix B of the manuscript. Only the confidential data path and
-the engineering design maximum remain local. Edit this field in the local file:
-
-```yaml
-physics:
-  maximum_gate_opening: 0  # replace 0 with the engineering design maximum
-```
-
-The opening columns are assumed to be in millimetres. If they are already in
-metres, change `gate_scale_to_m` from `0.001` to `1.0`.
-
-## Recalibrate the hydraulic prior
-
-Calibration uses only the chronological training 70% and writes only aggregate
-coefficients, never rows from the CSV.
-
-```powershell
-python scripts\calibrate_physics.py `
-  --config configs\local-bh.yaml `
-  --data "<private-data-directory>\BH.csv" `
-  --output outputs\bh-calibration.json
-```
-
-The script fits `log10(delta_h/e)` as the response and `log10(K_b/e)` as the
-predictor, exactly following Section 3.2.2. It uses the representative target
-gate and the chronological training 70% only. The output can be compared with
-the Appendix B values without writing or uploading any source observations.
-
 ## Train
 
 ```powershell
 python scripts\train.py `
-  --config configs\local-bh.yaml `
-  --data "<private-data-directory>\BH.csv" `
+  --config configs\bh.yaml `
+  --data "<local-data-file>.csv" `
   --output outputs\bh
 ```
 
