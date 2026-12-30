@@ -26,7 +26,7 @@ def main() -> int:
         for path in violations:
             print(f"  - {path}")
         return 1
-    print("Privacy check passed: no data or checkpoint file types are present.")
+    print("File-type check passed: only the explicitly allowed synthetic CSV is present; no other data or checkpoint file types were found.")
     return 0
 
 
